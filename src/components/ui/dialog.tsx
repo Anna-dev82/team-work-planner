@@ -61,13 +61,15 @@ export function DialogContent({
       <div
         role="dialog"
         aria-modal="true"
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         className={cn(
           "relative z-10 w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 shadow-[0_10px_30px_rgba(15,23,42,0.15)] ring-1 ring-slate-200/60 dark:ring-slate-800/70",
           className,
         )}
       >
         {showClose ? (
-          <div className="absolute right-3 top-3">
+          <div className="absolute right-3 top-3 z-20">
             <Button
               variant="ghost"
               size="sm"
@@ -79,7 +81,11 @@ export function DialogContent({
             </Button>
           </div>
         ) : null}
-        <div className="p-6">{children}</div>
+        {className?.includes("p-0") ? (
+          children
+        ) : (
+          <div className="p-6">{children}</div>
+        )}
       </div>
     </div>,
     document.body,

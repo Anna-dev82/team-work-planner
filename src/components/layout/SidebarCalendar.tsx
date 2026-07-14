@@ -94,7 +94,7 @@ export function SidebarCalendar({
       </div>
 
       <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-        Точка под датой — есть встречи. Нажмите на день, чтобы открыть его в календаре.
+        Точка под датой — есть задачи. Нажмите день, чтобы открыть его.
       </p>
     </div>
   );

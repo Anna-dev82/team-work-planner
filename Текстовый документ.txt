@@ -1,0 +1,185 @@
+План подтверждаю, но перед началом реализации внеси следующие изменения в архитектуру.
+
+1. Проект должен быть самостоятельным универсальным продуктом для небольших команд, а не решением только под текущую группу. В дальнейшем должна быть возможность использовать его для других команд без переписывания основной архитектуры.
+
+2. Не использовать localStorage и не делать отдельный demo mode как вторую систему хранения. Если Supabase не настроен, показывать понятный экран с инструкцией подключения. Не поддерживать одновременно Supabase и локальную базу.
+
+3. Добавить сущность projects, даже если в первой версии проект будет только один.
+
+Таблица projects:
+- id uuid primary key;
+- name text not null;
+- description text nullable;
+- owner_id uuid nullable;
+- is_active boolean default true;
+- created_at timestamptz;
+- updated_at timestamptz.
+
+Все задачи, участники проекта, уведомления и события должны быть связаны с project_id там, где это необходимо.
+
+4. Профиль пользователя и его участие в проекте должны быть разделены.
+
+Использовать:
+- profiles — личные данные пользователя;
+- project_members — участие пользователя в конкретном проекте.
+
+Таблица project_members:
+- id uuid primary key;
+- project_id uuid references projects on delete cascade;
+- profile_id uuid references profiles on delete cascade;
+- role text not null default 'member';
+- department_id uuid nullable;
+- is_active boolean default true;
+- joined_at timestamptz;
+- unique(project_id, profile_id).
+
+Системные роли owner, admin и member хранить в project_members, а не в profiles. Один человек в разных проектах может иметь разные роли.
+
+5. Направления работы не хранить просто текстом в профиле и задачах.
+
+Добавить таблицу departments:
+- id uuid primary key;
+- project_id uuid references projects on delete cascade;
+- name text not null;
+- color text nullable;
+- is_active boolean default true;
+- created_at timestamptz;
+- unique(project_id, name).
+
+В profiles можно оставить job_title как свободное текстовое поле. Направление назначать через project_members.department_id.
+
+6. Статусы задач и приоритеты пока можно оставить enum/type или константами приложения, но вынести их в отдельный слой конфигурации. Не размазывать строки статусов по компонентам. Архитектура должна позволять позже перенести их в справочники базы.
+
+7. Добавить project_id в таблицы:
+- availability_slots;
+- tasks;
+- notifications;
+- activity_log.
+
+Для task_comments project_id можно получать через task_id.
+
+8. Добавить activity_log сразу. В истории хранить:
+- кто совершил действие;
+- над какой сущностью;
+- какое действие;
+- старые и новые значения;
+- дату и время.
+
+Примеры:
+- пользователь изменил доступность;
+- администратор назначил исполнителя;
+- изменён срок задачи;
+- задача переведена в другой статус;
+- профиль отредактирован.
+
+9. Главной страницей приложения должен быть Dashboard, а не календарь.
+
+Dashboard должен показывать:
+- участников проекта;
+- кто доступен сегодня;
+- активные задачи;
+- просроченные задачи;
+- выполненные сегодня;
+- ближайшие сроки;
+- краткую загрузку участников;
+- последние изменения из activity_log.
+
+10. Сделать слой работы с данными отдельно от UI.
+
+Не вызывать Supabase напрямую из страниц и компонентов.
+
+Использовать структуру примерно такого вида:
+
+src/
+  domain/
+    types/
+    interfaces/
+  services/
+    profiles/
+    projects/
+    tasks/
+    availability/
+    workload/
+    notifications/
+  infrastructure/
+    supabase/
+      repositories/
+      client.ts
+      types.ts
+  pages/
+  components/
+
+Сначала определить интерфейсы сервисов или репозиториев, затем Supabase-реализации.
+
+Например:
+- ProjectRepository;
+- ProfileRepository;
+- TaskRepository;
+- AvailabilityRepository;
+- NotificationRepository;
+- ActivityLogRepository.
+
+Это нужно, чтобы в дальнейшем Supabase можно было заменить на другой backend без переписывания интерфейса приложения.
+
+11. Не создавать избыточную архитектуру и десятки пустых файлов. Разделение должно быть разумным. Главная цель — рабочий MVP с понятным кодом, а не архитектура ради архитектуры.
+
+12. Авторизация:
+- Supabase Auth;
+- закрытая система без публичной регистрации;
+- вход по email;
+- пользователь после входа связывается с заранее созданным profiles;
+- права определяются через project_members;
+- первый пользователь/владелец настраивается через seed или SQL-инструкцию.
+
+13. Начальный проект и команда:
+- создать один проект Vibecod Path;
+- добавить в seed 13 профилей;
+- связать их с проектом через project_members;
+- роли и должности, которых пока нет, оставить пустыми или member;
+- не использовать имена как уникальные идентификаторы;
+- для аватаров пока использовать инициалы, но подготовить Supabase Storage bucket avatars.
+
+Начальные участники:
+1. Анна Емельянова
+2. Алексей Ханипов
+3. Астафьев Алексей
+4. Виктор
+5. Алексей
+6. Alex J
+7. Лилия
+8. Mike Grigorev
+9. Sergey Tsygankov
+10. Nikita Klotsman
+11. Ш.А.
+12. Yulia
+13. Eugene
+
+14. GitHub Pages:
+- новый base: /team-work-planner/;
+- HashRouter;
+- отдельный GitHub Actions workflow;
+- переменные VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY получать из GitHub repository secrets;
+- старый meeting-calendar не менять;
+- push самостоятельно не выполнять.
+
+15. Порядок работы оставить по этапам, но теперь можно начинать реализацию.
+
+Начни с этапа 2:
+- обнови архитектуру;
+- подготовь Supabase migrations;
+- создай seed;
+- создай типы базы;
+- настрой Supabase client;
+- добавь экран «Supabase не подключён»;
+- удали зависимость новой версии от localStorage;
+- выполни npm run build.
+
+После завершения этапа остановись и дай отчёт:
+- какие файлы созданы;
+- какие изменены;
+- как создать проект Supabase;
+- какой SQL выполнить;
+- какие переменные добавить в .env;
+- какие функции уже можно проверить локально.
+
+Не переходи к Auth и остальным этапам без моего подтверждения.
