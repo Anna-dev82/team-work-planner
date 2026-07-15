@@ -17,13 +17,16 @@ body {
   color: inherit;
 }
 
-/* Явные цвета полей — иначе в некоторых браузерах текст «пропадает» на светлом фоне */
+/*
+  Поля всегда тёмный текст на белом фоне — и в светлой, и в тёмной теме.
+  Иначе в Chrome/Edge текст в input/select/textarea «пропадает».
+*/
 .form-control {
   color: #0f172a !important;
   background-color: #ffffff !important;
   caret-color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
-  color-scheme: light;
+  color-scheme: light !important;
 }
 
 .form-control::placeholder {
@@ -32,16 +35,29 @@ body {
   opacity: 1;
 }
 
-.dark .form-control {
-  color: #f8fafc !important;
-  background-color: #1e293b !important;
-  caret-color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
-  color-scheme: dark;
+.form-control option {
+  color: #0f172a;
+  background-color: #ffffff;
 }
 
-.dark .form-control::placeholder {
-  color: #94a3b8 !important;
-  -webkit-text-fill-color: #94a3b8 !important;
+.form-control:disabled {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
+  background-color: #f1f5f9 !important;
+  opacity: 1;
 }
 
+.form-control:-webkit-autofill,
+.form-control:-webkit-autofill:hover,
+.form-control:-webkit-autofill:focus {
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  transition: background-color 99999s ease-out;
+}
+
+input.form-control[type="date"],
+input.form-control[type="time"] {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}

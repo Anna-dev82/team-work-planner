@@ -271,7 +271,7 @@ export function TaskDialog({
                       className={
                         on
                           ? "rounded-xl bg-blue-500 text-white px-3 py-1 text-sm"
-                          : "rounded-xl ring-1 ring-slate-200 dark:ring-slate-700 px-3 py-1 text-sm"
+                          : "rounded-xl ring-1 ring-slate-200 dark:ring-slate-600 bg-white text-slate-900 px-3 py-1 text-sm"
                       }
                     >
                       {p.display_name}
