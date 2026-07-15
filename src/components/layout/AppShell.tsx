@@ -29,7 +29,7 @@ export function AppShell() {
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-slate-50 to-slate-100 text-slate-900 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 dark:text-slate-50">
       {mode === "demo" ? (
         <div className="bg-amber-500/15 text-amber-950 dark:text-amber-100 text-center text-sm px-4 py-2 ring-1 ring-inset ring-amber-500/30">
-          Демо-режим: добавьте VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в .env для общей базы
+          Демо-режим (Supabase не подключён). Рабочие данные берутся только из Supabase при наличии .env.
         </div>
       ) : null}
 

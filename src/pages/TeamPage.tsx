@@ -11,24 +11,17 @@ import { canAssignAdminRole } from "../lib/permissions";
 export function TeamPage() {
   const { profiles, slots, tasks, currentProfile, updateProfile, showToast } = useAppData();
   const [q, setQ] = useState("");
-  const [dept, setDept] = useState("all");
   const today = formatISODate(new Date());
   const canRoles = canAssignAdminRole(currentProfile?.role);
 
-  const departments = useMemo(
+  const filtered = useMemo(
     () =>
-      Array.from(new Set(profiles.map((p) => p.department).filter(Boolean) as string[])).sort(),
-    [profiles],
+      profiles.filter((p) => {
+        if (!q.trim()) return true;
+        return p.display_name.toLowerCase().includes(q.toLowerCase());
+      }),
+    [profiles, q],
   );
-
-  const filtered = profiles.filter((p) => {
-    const matchQ =
-      !q.trim() ||
-      p.display_name.toLowerCase().includes(q.toLowerCase()) ||
-      (p.job_title ?? "").toLowerCase().includes(q.toLowerCase());
-    const matchDept = dept === "all" || p.department === dept;
-    return matchQ && matchDept;
-  });
 
   async function onRoleChange(profileId: string, role: Role) {
     if (role === "owner") {
@@ -52,25 +45,11 @@ export function TeamPage() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Input
-          placeholder="Поиск по имени или должности"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <select
-          className="form-control h-11 rounded-2xl px-4 text-sm sm:w-56"
-          value={dept}
-          onChange={(e) => setDept(e.target.value)}
-        >
-          <option value="all">Все направления</option>
-          {departments.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Input
+        placeholder="Поиск по имени"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
 
       {filtered.length === 0 ? (
         <Card className="p-8 text-center text-slate-500">Никого не найдено</Card>
@@ -88,10 +67,6 @@ export function TeamPage() {
                   <AvatarCircle name={p.display_name} url={p.avatar_url} />
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold truncate">{p.display_name}</div>
-                    <div className="text-sm text-slate-500 truncate">
-                      {p.job_title || "Без должности"}
-                      {p.department ? ` · ${p.department}` : ""}
-                    </div>
                     <div className="text-xs text-slate-400 mt-1">
                       {ROLE_LABELS[p.role]} · {p.timezone}
                     </div>

@@ -35,23 +35,16 @@ export function TasksPage() {
   const [assignee, setAssignee] = useState("all");
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
-  const [department, setDepartment] = useState("all");
   const [dueFilter, setDueFilter] = useState("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<TaskWithAssignees | null>(null);
   const today = formatISODate(new Date());
-
-  const departments = useMemo(
-    () => Array.from(new Set(tasks.map((t) => t.department).filter(Boolean) as string[])).sort(),
-    [tasks],
-  );
 
   const filtered = tasks.filter((t) => {
     if (view === "mine" && currentProfile && !t.assignee_ids.includes(currentProfile.id)) return false;
     if (assignee !== "all" && !t.assignee_ids.includes(assignee)) return false;
     if (status !== "all" && t.status !== status) return false;
     if (priority !== "all" && t.priority !== priority) return false;
-    if (department !== "all" && t.department !== department) return false;
     if (dueFilter === "overdue") {
       const d = t.scheduled_date || t.due_date;
       if (!(d && d < today && t.status !== "done" && t.status !== "cancelled")) return false;
@@ -126,7 +119,7 @@ export function TasksPage() {
         ))}
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Select
           value={assignee}
           onChange={setAssignee}
@@ -159,14 +152,6 @@ export function TasksPage() {
             { value: "today", label: "На сегодня" },
             { value: "overdue", label: "Просроченные" },
             { value: "none", label: "Без даты" },
-          ]}
-        />
-        <Select
-          value={department}
-          onChange={setDepartment}
-          options={[
-            { value: "all", label: "Все направления" },
-            ...departments.map((d) => ({ value: d, label: d })),
           ]}
         />
       </div>

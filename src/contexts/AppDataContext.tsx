@@ -104,10 +104,14 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     if (theme === "dark") root.classList.add("dark");
     else root.classList.remove("dark");
+    // Не оставлять .dark на body — иначе светлая тема не применяется
+    document.body.classList.remove("dark");
     localStorage.setItem("twp_theme", theme);
   }, [theme]);
 
   const enterDemo = useCallback(() => {
+    // Демо только если Supabase не настроен — иначе не подменять живые данные
+    if (isSupabaseConfigured()) return;
     const demo = createDemoState();
     setProfiles(demo.profiles);
     setSlots(demo.slots);
@@ -127,18 +131,32 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     }
     setLoading(true);
     try {
-      // Always force anon (no leftover Auth session)
       await sb.auth.signOut({ scope: "local" }).catch(() => undefined);
 
+      const { data: profileRows, error: profilesError } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("is_active", true)
+        .order("display_name");
+
+      if (profilesError) throw profilesError;
+
+      const mappedProfiles = (profileRows ?? []) as Profile[];
+
+      if (mappedProfiles.length === 0) {
+        showToast("В Supabase нет активных участников (или нет доступа anon к profiles).");
+        setMode("live");
+        setProfiles([]);
+        return;
+      }
+
       const [
-        { data: profileRows, error: profilesError },
         { data: slotRows, error: slotsError },
         { data: taskRows, error: tasksError },
         { data: assigneeRows, error: assigneesError },
         { data: commentRows, error: commentsError },
         { data: ntfRows, error: ntfError },
       ] = await Promise.all([
-        sb.from("profiles").select("*").eq("is_active", true).order("display_name"),
         sb.from("availability_slots").select("*"),
         sb.from("tasks").select("*").order("updated_at", { ascending: false }),
         sb.from("task_assignees").select("*"),
@@ -146,46 +164,44 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
         sb.from("notifications").select("*").order("created_at", { ascending: false }),
       ]);
 
-      const firstError =
-        profilesError || slotsError || tasksError || assigneesError || commentsError || ntfError;
-      if (firstError) throw firstError;
-
-      const mappedProfiles = (profileRows ?? []) as Profile[];
-
-      if (mappedProfiles.length === 0) {
-        if (liveReadyRef.current) {
-          showToast("Не удалось обновить участников из Supabase");
-          return;
-        }
-        showToast(
-          "В Supabase нет участников. Выполните seed.sql и 002_public_access.sql. Пока демо-режим.",
-        );
-        enterDemo();
-        return;
-      }
+      // Частичные ошибки не должны сбрасывать профили в демо
+      if (slotsError) console.warn("availability_slots", slotsError);
+      if (tasksError) console.warn("tasks", tasksError);
+      if (assigneesError) console.warn("task_assignees", assigneesError);
+      if (commentsError) console.warn("task_comments", commentsError);
+      if (ntfError) console.warn("notifications", ntfError);
 
       setProfiles(mappedProfiles);
-      setSlots((slotRows ?? []) as AvailabilitySlot[]);
-      setTasks(
-        mapTaskRows((taskRows ?? []) as Task[], (assigneeRows ?? []) as { task_id: string; profile_id: string }[]),
-      );
-      setComments((commentRows ?? []) as TaskComment[]);
-      setNotifications((ntfRows ?? []) as AppNotification[]);
+      if (!slotsError) setSlots((slotRows ?? []) as AvailabilitySlot[]);
+      if (!tasksError && !assigneesError) {
+        setTasks(
+          mapTaskRows(
+            (taskRows ?? []) as Task[],
+            (assigneeRows ?? []) as { task_id: string; profile_id: string }[],
+          ),
+        );
+      }
+      if (!commentsError) setComments((commentRows ?? []) as TaskComment[]);
+      if (!ntfError) setNotifications((ntfRows ?? []) as AppNotification[]);
 
-      const nextId = pickProfileId(mappedProfiles, null);
-      setCurrentProfileIdState(nextId);
-      if (nextId) localStorage.setItem(PROFILE_STORAGE_KEY, nextId);
+      setCurrentProfileIdState((prev) => {
+        const nextId = pickProfileId(mappedProfiles, prev);
+        if (nextId) localStorage.setItem(PROFILE_STORAGE_KEY, nextId);
+        return nextId;
+      });
       liveReadyRef.current = true;
       setMode("live");
     } catch (e) {
       console.error(e);
-      const message = e && typeof e === "object" && "message" in e ? String((e as { message: string }).message) : "";
+      const message =
+        e && typeof e === "object" && "message" in e ? String((e as { message: string }).message) : "";
       showToast(
         message
-          ? `Supabase: ${message}. Показан демо-режим.`
-          : "Не удалось загрузить Supabase. Показан демо-режим.",
+          ? `Supabase: ${message}`
+          : "Не удалось загрузить данные из Supabase",
       );
-      enterDemo();
+      // Не вызывать enterDemo при настроенном Supabase — не подменять Георгия на Yulia
+      setMode("live");
     } finally {
       setLoading(false);
     }

@@ -4,10 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Team Work Planner</title>
-    <script type="module" crossorigin src="/team-work-planner/assets/index-Mtk6cNTk.js"></script>
-    <link rel="stylesheet" crossorigin href="/team-work-planner/assets/index-Bxsceqoy.css">
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("twp_theme");
+          if (t !== "light" && t !== "dark") t = "dark";
+          if (t === "dark") document.documentElement.classList.add("dark");
+          else document.documentElement.classList.remove("dark");
+        } catch (e) {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/team-work-planner/assets/index-B88kDhqd.js"></script>
+    <link rel="stylesheet" crossorigin href="/team-work-planner/assets/index-DruYJ2CW.css">
   </head>
-  <body class="dark min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50">
+  <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50">
     <div id="root"></div>
   </body>
 </html>

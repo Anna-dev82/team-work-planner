@@ -34,9 +34,11 @@ const SEED_PROFILES: Array<{
   { id: "11111111-1111-4111-8111-111111111109", display_name: "Sergey Tsygankov", first_name: "Sergey", last_name: "Tsygankov", job_title: "Аналитика", department: "Analytics", role: "member", timezone: "Europe/Moscow" },
   { id: "11111111-1111-4111-8111-111111111110", display_name: "Nikita Klotsman", first_name: "Nikita", last_name: "Klotsman", job_title: "Разработка", department: "Engineering", role: "member", timezone: "Europe/Moscow" },
   { id: "11111111-1111-4111-8111-111111111111", display_name: "Ш.А.", first_name: null, last_name: null, job_title: "Поддержка", department: "Support", role: "member", timezone: "Europe/Moscow" },
-  { id: "11111111-1111-4111-8111-111111111112", display_name: "Yulia", first_name: "Yulia", last_name: null, job_title: "HR", department: "People", role: "member", timezone: "Europe/Moscow" },
+  { id: "11111111-1111-4111-8111-111111111112", display_name: "Георгий", first_name: "Георгий", last_name: null, job_title: "HR", department: "People", role: "member", timezone: "Europe/Moscow" },
   { id: "11111111-1111-4111-8111-111111111113", display_name: "Eugene", first_name: "Eugene", last_name: null, job_title: "Разработка", department: "Engineering", role: "admin", timezone: "Europe/Moscow" },
 ];
+
+const EUGENE_ID = "11111111-1111-4111-8111-111111111113";
 
 function toProfile(p: (typeof SEED_PROFILES)[number]): Profile {
   const ts = NOW();
@@ -47,7 +49,7 @@ function toProfile(p: (typeof SEED_PROFILES)[number]): Profile {
     email: null,
     telegram: null,
     note: null,
-    is_active: true,
+    is_active: p.id !== EUGENE_ID,
     created_at: ts,
     updated_at: ts,
   };
@@ -81,7 +83,7 @@ export type DemoState = {
 };
 
 export function createDemoState(): DemoState {
-  const profiles = SEED_PROFILES.map(toProfile);
+  const profiles = SEED_PROFILES.map(toProfile).filter((p) => p.is_active);
   const slots = profiles.flatMap((p) => defaultSlots(p.id));
   const today = formatISODate(new Date());
   const tomorrow = formatISODate(addDays(new Date(), 1));

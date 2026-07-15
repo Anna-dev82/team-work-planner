@@ -55,7 +55,6 @@ export function HomePage() {
                     <div className="font-medium truncate">{p.display_name}</div>
                     <div className="text-slate-500 truncate">
                       {formatSlotsLabel(slotsForDay(slots, p.id, today))}
-                      {p.job_title ? ` · ${p.job_title}` : ""}
                     </div>
                   </div>
                 </li>

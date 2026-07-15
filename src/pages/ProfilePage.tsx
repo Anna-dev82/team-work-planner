@@ -15,8 +15,6 @@ export function ProfilePage() {
     display_name: "",
     first_name: "",
     last_name: "",
-    job_title: "",
-    department: "",
     telegram: "",
     timezone: "Europe/Moscow",
     note: "",
@@ -29,8 +27,6 @@ export function ProfilePage() {
       display_name: currentProfile.display_name,
       first_name: currentProfile.first_name ?? "",
       last_name: currentProfile.last_name ?? "",
-      job_title: currentProfile.job_title ?? "",
-      department: currentProfile.department ?? "",
       telegram: currentProfile.telegram ?? "",
       timezone: currentProfile.timezone,
       note: currentProfile.note ?? "",
@@ -39,7 +35,7 @@ export function ProfilePage() {
   }, [currentProfile]);
 
   if (!currentProfile) {
-    return <Card className="p-8 text-center text-slate-500">Сначала войдите или откройте демо-режим</Card>;
+    return <Card className="p-8 text-center text-slate-500">Выберите пользователя в шапке</Card>;
   }
 
   async function onSave(e: React.FormEvent) {
@@ -52,8 +48,6 @@ export function ProfilePage() {
       display_name: form.display_name.trim(),
       first_name: form.first_name.trim() || null,
       last_name: form.last_name.trim() || null,
-      job_title: form.job_title.trim() || null,
-      department: form.department.trim() || null,
       telegram: form.telegram.trim() || null,
       timezone: form.timezone.trim() || "Europe/Moscow",
       note: form.note.trim() || null,
@@ -92,8 +86,6 @@ export function ProfilePage() {
             <Field label="Отображаемое имя" id="display_name" value={form.display_name} onChange={(v) => setForm((f) => ({ ...f, display_name: v }))} required />
             <Field label="Имя" id="first_name" value={form.first_name} onChange={(v) => setForm((f) => ({ ...f, first_name: v }))} />
             <Field label="Фамилия" id="last_name" value={form.last_name} onChange={(v) => setForm((f) => ({ ...f, last_name: v }))} />
-            <Field label="Должность" id="job_title" value={form.job_title} onChange={(v) => setForm((f) => ({ ...f, job_title: v }))} />
-            <Field label="Направление" id="department" value={form.department} onChange={(v) => setForm((f) => ({ ...f, department: v }))} />
             <Field label="Telegram" id="telegram" value={form.telegram} onChange={(v) => setForm((f) => ({ ...f, telegram: v }))} />
             <Field label="Часовой пояс" id="timezone" value={form.timezone} onChange={(v) => setForm((f) => ({ ...f, timezone: v }))} />
           </div>
