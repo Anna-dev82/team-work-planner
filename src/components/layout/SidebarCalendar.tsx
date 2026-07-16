@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { addMonths, formatISODate, getCalendarMonthDays, parseISODate } from "../../lib/date";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
 
 const WEEKDAY_LABELS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
@@ -15,43 +14,44 @@ export function SidebarCalendar({
   datesWithMeetings: Set<string>;
 }) {
   const selectedDate = parseISODate(selectedDateISO);
-  const [viewMonth, setViewMonth] = useState(() => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
+  const [viewMonth, setViewMonth] = useState(
+    () => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1),
+  );
 
   const monthDays = useMemo(() => getCalendarMonthDays(viewMonth), [viewMonth]);
   const monthTitle = viewMonth.toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
   const todayISO = formatISODate(new Date());
 
   return (
-    <div className="rounded-2xl bg-white/70 dark:bg-slate-900/60 ring-1 ring-slate-200/70 dark:ring-slate-800/70 p-4 sticky top-4">
+    <div className="rounded-2xl border border-[var(--twp-line)] bg-[var(--twp-card)] p-4 sm:p-5 lg:sticky lg:top-4">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
-          className="px-2"
+          className="h-9 w-9 rounded-lg text-[var(--twp-muted)] hover:bg-[var(--twp-soft)]"
           onClick={() => setViewMonth((m) => addMonths(m, -1))}
           aria-label="Предыдущий месяц"
         >
           ‹
-        </Button>
-        <div className="text-sm font-semibold text-slate-900 dark:text-slate-50 capitalize text-center min-w-0 truncate">
+        </button>
+        <div className="text-sm font-medium capitalize text-center min-w-0 truncate">
           {monthTitle}
         </div>
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
-          className="px-2"
+          className="h-9 w-9 rounded-lg text-[var(--twp-muted)] hover:bg-[var(--twp-soft)]"
           onClick={() => setViewMonth((m) => addMonths(m, 1))}
           aria-label="Следующий месяц"
         >
           ›
-        </Button>
+        </button>
       </div>
 
       <div className="grid grid-cols-7 gap-1 mb-1">
         {WEEKDAY_LABELS.map((label) => (
-          <div key={label} className="text-center text-[10px] font-medium text-slate-500 dark:text-slate-400 py-1">
+          <div
+            key={label}
+            className="text-center text-[10px] font-medium text-[var(--twp-muted)] py-1"
+          >
             {label}
           </div>
         ))}
@@ -72,10 +72,11 @@ export function SidebarCalendar({
               className={cn(
                 "relative flex h-9 w-full flex-col items-center justify-center rounded-lg text-xs transition",
                 inMonth
-                  ? "text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  : "text-slate-400 dark:text-slate-600",
-                isSelected && "bg-blue-500 text-white hover:bg-blue-600 dark:hover:bg-blue-600",
-                isToday && !isSelected && "ring-1 ring-blue-400/60",
+                  ? "text-[var(--twp-fg)] hover:bg-[var(--twp-soft)]"
+                  : "text-[var(--twp-muted)] opacity-40",
+                isSelected &&
+                  "bg-[var(--twp-accent)] text-[var(--twp-on-accent)] hover:bg-[var(--twp-accent-hover)]",
+                isToday && !isSelected && "ring-1 ring-[var(--twp-accent)]/40",
               )}
             >
               {dayNum}
@@ -83,7 +84,7 @@ export function SidebarCalendar({
                 <span
                   className={cn(
                     "absolute bottom-0.5 h-1 w-1 rounded-full",
-                    isSelected ? "bg-white" : "bg-blue-500",
+                    isSelected ? "bg-[var(--twp-on-accent)]" : "bg-[var(--twp-accent)]",
                   )}
                   aria-hidden
                 />
@@ -93,8 +94,8 @@ export function SidebarCalendar({
         })}
       </div>
 
-      <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-        Точка под датой — есть задачи. Нажмите день, чтобы открыть его.
+      <p className="mt-3 text-[11px] text-[var(--twp-muted)] leading-snug">
+        Точка — есть задачи. Нажмите день, чтобы открыть.
       </p>
     </div>
   );

@@ -4,9 +4,10 @@ import { AppDataProvider, useAppData } from "./contexts/AppDataContext";
 import { AppShell } from "./components/layout/AppShell";
 import { HomePage } from "./pages/HomePage";
 import { TeamPage } from "./pages/TeamPage";
+import { TasksPage } from "./pages/TasksPage";
+/* Страницы спрятаны из меню, код сохранён */
 import { ProfilePage } from "./pages/ProfilePage";
 import { AvailabilityPage } from "./pages/AvailabilityPage";
-import { TasksPage } from "./pages/TasksPage";
 import { SchedulePage } from "./pages/SchedulePage";
 
 function RootRoutes() {
@@ -14,7 +15,7 @@ function RootRoutes() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-slate-600 dark:text-slate-300">
+      <div className="min-h-screen flex items-center justify-center text-[var(--twp-muted)] bg-[var(--twp-bg)]">
         Загрузка…
       </div>
     );
@@ -25,10 +26,12 @@ function RootRoutes() {
       <Route element={<AppShell />}>
         <Route index element={<HomePage />} />
         <Route path="team" element={<TeamPage />} />
+        <Route path="tasks" element={<TasksPage />} />
+        {/* Старые маршруты — не в навигации */}
         <Route path="profile" element={<ProfilePage />} />
         <Route path="availability" element={<AvailabilityPage />} />
-        <Route path="tasks" element={<TasksPage />} />
         <Route path="schedule" element={<SchedulePage />} />
+        <Route path="workload" element={<Navigate to="/" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

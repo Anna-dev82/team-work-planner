@@ -64,7 +64,7 @@ export function DialogContent({
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          "relative z-10 w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-[0_10px_30px_rgba(15,23,42,0.15)] ring-1 ring-slate-200/60 dark:ring-slate-800/70",
+          "relative z-10 w-full max-w-lg rounded-xl bg-[var(--twp-card)] text-[var(--twp-fg)] shadow-sm ring-1 ring-[var(--twp-line)]",
           className,
         )}
       >
@@ -98,7 +98,7 @@ export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLD
 
 export function DialogTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h2 className={cn("text-lg font-semibold text-slate-900 dark:text-slate-50", className)} {...props} />
+    <h2 className={cn("text-lg font-semibold text-[var(--twp-fg)]", className)} {...props} />
   );
 }
 

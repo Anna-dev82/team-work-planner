@@ -4,20 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Team Work Planner</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    />
     <script>
       (function () {
         try {
           var t = localStorage.getItem("twp_theme");
-          if (t !== "light" && t !== "dark") t = "dark";
+          if (t !== "light" && t !== "dark") t = "light";
           if (t === "dark") document.documentElement.classList.add("dark");
           else document.documentElement.classList.remove("dark");
         } catch (e) {
-          document.documentElement.classList.add("dark");
+          document.documentElement.classList.remove("dark");
         }
       })();
     </script>
   </head>
-  <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50">
+  <body class="min-h-screen bg-[#f3efe6] text-[#1a2b4a]">
     <div id="root"></div>
     <script type="module" src="./src/main.tsx"></script>
   </body>

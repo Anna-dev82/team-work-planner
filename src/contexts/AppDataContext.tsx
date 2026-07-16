@@ -77,7 +77,7 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
     const saved = localStorage.getItem("twp_theme");
     if (saved === "light" || saved === "dark") return saved;
-    return "dark";
+    return "light";
   });
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
@@ -104,7 +104,6 @@ export function AppDataProvider({ children }: { children: React.ReactNode }) {
     const root = document.documentElement;
     if (theme === "dark") root.classList.add("dark");
     else root.classList.remove("dark");
-    // Не оставлять .dark на body — иначе светлая тема не применяется
     document.body.classList.remove("dark");
     localStorage.setItem("twp_theme", theme);
   }, [theme]);

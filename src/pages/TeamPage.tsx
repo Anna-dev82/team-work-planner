@@ -1,116 +1,78 @@
 import React, { useMemo, useState } from "react";
 import { useAppData } from "../contexts/AppDataContext";
-import { Card } from "../components/ui/card";
-import { Input } from "../components/ui/input";
-import { AvatarCircle } from "../components/AvatarCircle";
-import { formatISODate } from "../lib/date";
-import { formatSlotsLabel, isWorkingOnDate, slotsForDay } from "../lib/availability";
-import { ACTIVE_TASK_STATUSES, ROLE_LABELS, type Role } from "../lib/types";
-import { canAssignAdminRole } from "../lib/permissions";
+import { formatSlotsLabel } from "../lib/availability";
+import { type AvailabilitySlot, type Profile } from "../lib/types";
+import { PersonSheet } from "../components/PersonSheet";
+
+const WEEKDAY_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+
+function scheduleLabel(slots: AvailabilitySlot[], profileId: string): string {
+  const parts: string[] = [];
+  for (let weekday = 0; weekday < 7; weekday++) {
+    const daySlots = slots.filter((s) => s.profile_id === profileId && s.weekday === weekday);
+    if (!daySlots.length) continue;
+    parts.push(`${WEEKDAY_SHORT[weekday]} ${formatSlotsLabel(daySlots)}`);
+  }
+  return parts.length ? parts.join(" · ") : "график не указан";
+}
 
 export function TeamPage() {
-  const { profiles, slots, tasks, currentProfile, updateProfile, showToast } = useAppData();
+  const { profiles, slots } = useAppData();
+  const [selected, setSelected] = useState<Profile | null>(null);
   const [q, setQ] = useState("");
-  const today = formatISODate(new Date());
-  const canRoles = canAssignAdminRole(currentProfile?.role);
 
-  const filtered = useMemo(
-    () =>
-      profiles.filter((p) => {
-        if (!q.trim()) return true;
-        return p.display_name.toLowerCase().includes(q.toLowerCase());
-      }),
-    [profiles, q],
-  );
-
-  async function onRoleChange(profileId: string, role: Role) {
-    if (role === "owner") {
-      showToast("Роль owner так назначать нельзя");
-      return;
-    }
-    const target = profiles.find((p) => p.id === profileId);
-    if (target?.role === "owner") {
-      showToast("Роль owner менять нельзя");
-      return;
-    }
-    await updateProfile(profileId, { role });
-  }
+  const rows = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return profiles
+      .filter((p) => !query || p.display_name.toLowerCase().includes(query))
+      .map((profile) => ({
+        profile,
+        schedule: scheduleLabel(slots, profile.id),
+      }))
+      .sort((a, b) => a.profile.display_name.localeCompare(b.profile.display_name, "ru"));
+  }, [profiles, slots, q]);
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold">Команда</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          Кто в команде, когда работает и чем занят
-        </p>
-      </div>
+    <div>
+      <header className="mb-8 sm:mb-10">
+        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">Команда</h2>
+        <p className="mt-2 text-[var(--twp-muted)]">Имена и расписание</p>
+      </header>
 
-      <Input
-        placeholder="Поиск по имени"
+      <input
+        className="form-control mb-8 h-11 w-full max-w-md rounded-lg border border-neutral-200 px-4 text-sm"
+        placeholder="Поиск"
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
 
-      {filtered.length === 0 ? (
-        <Card className="p-8 text-center text-slate-500">Никого не найдено</Card>
+      {rows.length === 0 ? (
+        <p className="text-[var(--twp-muted)] py-16">Никого не найдено</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((p) => {
-            const daySlots = slotsForDay(slots, p.id, today);
-            const working = isWorkingOnDate(slots, p.id, today);
-            const myTasks = tasks.filter(
-              (t) => t.assignee_ids.includes(p.id) && ACTIVE_TASK_STATUSES.includes(t.status),
-            );
-            return (
-              <Card key={p.id} className="p-4 space-y-3">
-                <div className="flex items-start gap-3">
-                  <AvatarCircle name={p.display_name} url={p.avatar_url} />
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold truncate">{p.display_name}</div>
-                    <div className="text-xs text-slate-400 mt-1">
-                      {ROLE_LABELS[p.role]} · {p.timezone}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-sm">
-                  <span className={working ? "text-emerald-600 dark:text-emerald-300" : "text-slate-500"}>
-                    {working ? "Сегодня работает" : "Сегодня не в графике"}
-                  </span>
-                  <div className="text-slate-500">{formatSlotsLabel(daySlots)}</div>
-                </div>
-                <div className="text-sm space-y-1">
-                  <div className="text-slate-500">Сейчас:</div>
-                  {myTasks.length === 0 ? (
-                    <div className="text-slate-400">Нет активных задач</div>
-                  ) : (
-                    myTasks.slice(0, 3).map((t) => (
-                      <div key={t.id} className="truncate">
-                        · {t.title}
-                      </div>
-                    ))
-                  )}
-                  {myTasks.length > 3 ? (
-                    <div className="text-slate-400">ещё {myTasks.length - 3}…</div>
-                  ) : null}
-                </div>
-                {canRoles && p.role !== "owner" ? (
-                  <div>
-                    <label className="text-xs text-slate-500">Роль</label>
-                    <select
-                      className="form-control h-9 w-full rounded-xl px-3 text-sm mt-1"
-                      value={p.role}
-                      onChange={(e) => void onRoleChange(p.id, e.target.value as Role)}
-                    >
-                      <option value="member">{ROLE_LABELS.member}</option>
-                      <option value="admin">{ROLE_LABELS.admin}</option>
-                    </select>
-                  </div>
-                ) : null}
-              </Card>
-            );
-          })}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+          {rows.map(({ profile, schedule }) => (
+            <button
+              key={profile.id}
+              type="button"
+              onClick={() => setSelected(profile)}
+              className="h-full w-full text-left rounded-2xl border border-[var(--twp-line)] bg-[var(--twp-card)] p-5 sm:p-6 transition hover:border-[var(--twp-accent)]/35"
+            >
+              <div className="text-xl sm:text-2xl font-medium tracking-tight">
+                {profile.display_name}
+              </div>
+              <div className="mt-3 text-sm leading-relaxed text-[var(--twp-muted)]">{schedule}</div>
+            </button>
+          ))}
         </div>
       )}
+
+      <PersonSheet
+        open={Boolean(selected)}
+        onOpenChange={(v) => {
+          if (!v) setSelected(null);
+        }}
+        profile={selected}
+      />
     </div>
   );
 }

@@ -7,7 +7,7 @@ export function Textarea({ className, ...props }: TextareaProps) {
   return (
     <textarea
       className={cn(
-        "form-control min-h-[120px] w-full resize-y rounded-2xl px-4 py-3 text-sm ring-1 ring-slate-200 outline-none transition focus:ring-2 focus:ring-blue-400 dark:ring-slate-700",
+        "form-control min-h-[120px] w-full resize-y rounded-lg px-4 py-3 text-sm ring-1 ring-neutral-200 outline-none transition focus:ring-2 focus:ring-neutral-400",
         "disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}

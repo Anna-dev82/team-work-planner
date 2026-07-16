@@ -7,7 +7,7 @@ export function Input({ className, ...props }: InputProps) {
   return (
     <input
       className={cn(
-        "form-control h-11 w-full rounded-2xl px-4 text-sm ring-1 ring-slate-200 outline-none transition focus:ring-2 focus:ring-blue-400 dark:ring-slate-700",
+        "form-control h-11 w-full rounded-lg px-4 text-sm ring-1 ring-neutral-200 outline-none transition focus:ring-2 focus:ring-neutral-400",
         "disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}

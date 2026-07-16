@@ -21,10 +21,13 @@ export function TaskDialog({
   open,
   onOpenChange,
   task,
+  presetAssigneeId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   task: TaskWithAssignees | null;
+  /** При создании задачи — сразу назначить на этого сотрудника */
+  presetAssigneeId?: string;
 }) {
   const { profiles, tasks, comments, currentProfile, upsertTask, addComment, showToast } =
     useAppData();
@@ -65,14 +68,16 @@ export function TaskDialog({
     setAssigneeIds(
       task?.assignee_ids?.length
         ? task.assignee_ids
-        : currentProfile
-          ? [currentProfile.id]
-          : [],
+        : presetAssigneeId
+          ? [presetAssigneeId]
+          : currentProfile
+            ? [currentProfile.id]
+            : [],
     );
     setComment("");
     setWarn(null);
     setSaving(false);
-  }, [open, task, currentProfile]);
+  }, [open, task, currentProfile, presetAssigneeId]);
 
   const taskComments = useMemo(
     () => (task ? comments.filter((c) => c.task_id === task.id) : []),
@@ -193,7 +198,7 @@ export function TaskDialog({
             <div>
               <Label>Статус</Label>
               <select
-                className="form-control h-11 w-full rounded-2xl px-4 text-sm"
+                className="form-control h-11 w-full rounded-lg px-4 text-sm"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as TaskStatus)}
               >
@@ -207,7 +212,7 @@ export function TaskDialog({
             <div>
               <Label>Приоритет</Label>
               <select
-                className="form-control h-11 w-full rounded-2xl px-4 text-sm"
+                className="form-control h-11 w-full rounded-lg px-4 text-sm"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as TaskPriority)}
                 disabled={Boolean(task) && !canEdit}
@@ -270,8 +275,8 @@ export function TaskDialog({
                       onClick={() => toggleAssignee(p.id)}
                       className={
                         on
-                          ? "rounded-xl bg-blue-500 text-white px-3 py-1 text-sm"
-                          : "rounded-xl ring-1 ring-slate-200 dark:ring-slate-600 bg-white text-slate-900 px-3 py-1 text-sm"
+                          ? "rounded-lg bg-[var(--twp-accent)] text-[var(--twp-on-accent)] px-3 py-1 text-sm"
+                          : "rounded-lg ring-1 ring-[var(--twp-line)] bg-[var(--twp-card)] text-[var(--twp-fg)] px-3 py-1 text-sm"
                       }
                     >
                       {p.display_name}
@@ -330,7 +335,7 @@ export function TaskDialog({
           ) : null}
         </div>
 
-        <div className="border-t border-slate-200 dark:border-slate-800 p-4 flex gap-2 justify-end bg-white dark:bg-slate-900">
+        <div className="border-t border-[var(--twp-line)] p-4 flex gap-2 justify-end bg-[var(--twp-card)]">
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
             Отмена
           </Button>

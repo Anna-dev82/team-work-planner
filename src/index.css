@@ -2,62 +2,137 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Светлая: тёплый беж + тёмно-синий текст */
+:root {
+  --twp-bg: #f3efe6;
+  --twp-fg: #1a2b4a;
+  --twp-muted: #6b7280;
+  --twp-line: #e4dccf;
+  --twp-soft: #ebe4d8;
+  --twp-card: #faf7f1;
+  --twp-header: #f7f3eb;
+  --twp-accent: #243b63;
+  --twp-accent-hover: #1a2b4a;
+  --twp-on-accent: #f7f3eb;
+  color-scheme: light;
+}
+
+/* Тёмная: глубокий синий + мягкий бежевый текст */
+html.dark {
+  --twp-bg: #121c2e;
+  --twp-fg: #ebe4d8;
+  --twp-muted: #9aa5b8;
+  --twp-line: #2a3850;
+  --twp-soft: #1a2740;
+  --twp-card: #182338;
+  --twp-header: #152032;
+  --twp-accent: #c4b49a;
+  --twp-accent-hover: #ebe4d8;
+  --twp-on-accent: #121c2e;
+  color-scheme: dark;
+}
+
 html {
   scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
-    Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  background: var(--twp-bg);
+  color: var(--twp-fg);
+  letter-spacing: -0.01em;
 }
 
 ::selection {
-  background: rgba(59, 130, 246, 0.3);
+  background: rgba(36, 59, 99, 0.18);
   color: inherit;
 }
 
-/*
-  Поля всегда тёмный текст на белом фоне — и в светлой, и в тёмной теме.
-  Иначе в Chrome/Edge текст в input/select/textarea «пропадает».
-*/
+html.dark ::selection {
+  background: rgba(196, 180, 154, 0.25);
+}
+
+/* Поля читаемые: тёмно-синий на кремовом */
 .form-control {
-  color: #0f172a !important;
-  background-color: #ffffff !important;
-  caret-color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #1a2b4a !important;
+  background-color: #faf7f1 !important;
+  caret-color: #1a2b4a !important;
+  -webkit-text-fill-color: #1a2b4a !important;
   color-scheme: light !important;
 }
 
 .form-control::placeholder {
-  color: #64748b !important;
-  -webkit-text-fill-color: #64748b !important;
+  color: #8a9099 !important;
+  -webkit-text-fill-color: #8a9099 !important;
   opacity: 1;
 }
 
 .form-control option {
-  color: #0f172a;
-  background-color: #ffffff;
+  color: #1a2b4a;
+  background-color: #faf7f1;
 }
 
 .form-control:disabled {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
-  background-color: #f1f5f9 !important;
+  color: #6b7280 !important;
+  -webkit-text-fill-color: #6b7280 !important;
+  background-color: #ebe4d8 !important;
   opacity: 1;
 }
 
 .form-control:-webkit-autofill,
 .form-control:-webkit-autofill:hover,
 .form-control:-webkit-autofill:focus {
-  -webkit-text-fill-color: #0f172a !important;
-  caret-color: #0f172a !important;
-  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #1a2b4a !important;
+  caret-color: #1a2b4a !important;
+  box-shadow: 0 0 0 1000px #faf7f1 inset !important;
   transition: background-color 99999s ease-out;
 }
 
 input.form-control[type="date"],
 input.form-control[type="time"] {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #1a2b4a !important;
+  -webkit-text-fill-color: #1a2b4a !important;
+}
+
+.status-pill {
+  display: inline-block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.status-pill[data-status="in_progress"] {
+  color: #2f6b4f;
+}
+html.dark .status-pill[data-status="in_progress"] {
+  color: #8fc9a8;
+}
+
+.status-pill[data-status="review"] {
+  color: #8a6a2f;
+}
+html.dark .status-pill[data-status="review"] {
+  color: #e0c588;
+}
+
+.status-pill[data-status="planned"],
+.status-pill[data-status="new"] {
+  color: #3d4f6f;
+}
+html.dark .status-pill[data-status="planned"],
+html.dark .status-pill[data-status="new"] {
+  color: #c5cddc;
+}
+
+.status-pill[data-status="done"] {
+  color: #7a8494;
+}
+.status-pill[data-status="deferred"],
+.status-pill[data-status="cancelled"],
+.status-pill[data-status="free"] {
+  color: #9aa3b0;
+}
+html.dark .status-pill[data-status="free"] {
+  color: #8a95a8;
 }
